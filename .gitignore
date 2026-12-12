@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+Take-Home_Assignment_*.pdf
+data/call_outcomes.jsonl
+data/payment_links.jsonl
+*.wav
+*.mp3
+*.webm
+.DS_Store

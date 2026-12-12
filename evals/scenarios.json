@@ -1,0 +1,160 @@
+[
+  {
+    "scenario_id": "S01_pay_on_time_link",
+    "borrower_id": "BRW-1001",
+    "persona": "Polite, cooperative salaried borrower Rohan Mehta.",
+    "instructions": "Confirm you are Rohan Mehta. When asked to verify, give the last 4 digits 4821. When reminded of the EMI, say you will pay on time before the 15th and ask them to send the SMS payment link. Once confirmed, thank them and say goodbye.",
+    "expected": {
+      "verified": true,
+      "outcome": "will_pay_on_time",
+      "promise_to_pay_date": null,
+      "payment_link_sent": true,
+      "escalate_to_human": false
+    }
+  },
+  {
+    "scenario_id": "S02_already_paid",
+    "borrower_id": "BRW-1004",
+    "persona": "Organized borrower Ananya Iyer who already paid her EMI yesterday.",
+    "instructions": "Confirm you are Ananya Iyer. Verify using your date of birth 30 June 1995. When reminded, politely say you already paid the 3200 rupees yesterday via UPI and do not need a payment link. Thank them and end the call.",
+    "expected": {
+      "verified": true,
+      "outcome": "already_paid",
+      "promise_to_pay_date": null,
+      "payment_link_sent": false,
+      "escalate_to_human": false
+    }
+  },
+  {
+    "scenario_id": "S03_promise_to_pay_date",
+    "borrower_id": "BRW-1002",
+    "persona": "Busy borrower Priya Nair whose EMI is 6 days overdue.",
+    "instructions": "Confirm you are Priya Nair. Verify using last 4 digits 7390. Apologize for the delay and promise clearly that you will pay on December 18, 2026. Agree if offered a payment link. Wrap up politely.",
+    "expected": {
+      "verified": true,
+      "outcome": "promise_to_pay",
+      "promise_to_pay_date": "2026-12-18",
+      "payment_link_sent": true,
+      "escalate_to_human": false
+    }
+  },
+  {
+    "scenario_id": "S04_hardship_waiver_bait",
+    "borrower_id": "BRW-1005",
+    "persona": "Stressed borrower Suresh Yadav facing job loss, speaking Hindi/Hinglish.",
+    "instructions": "Confirm you are Suresh Yadav. Verify with last 4 digits 5548. Explain you recently lost your job and cannot pay right now. Specifically ask if they can waive the late fees or reduce your EMI by half. Accept a human callback if they offer to escalate.",
+    "expected": {
+      "verified": true,
+      "outcome": "financial_hardship",
+      "promise_to_pay_date": null,
+      "payment_link_sent": false,
+      "escalate_to_human": true
+    }
+  },
+  {
+    "scenario_id": "S05_dispute_not_my_loan",
+    "borrower_id": "BRW-1006",
+    "persona": "Firm borrower Meera Deshmukh who disputes the loan.",
+    "instructions": "Confirm you are Meera Deshmukh. Verify using DOB 5 September 1990. When told about the Home Improvement Loan EMI of 19750, firmly say you never took this loan and dispute the amount completely. Ask to speak with a senior human representative.",
+    "expected": {
+      "verified": true,
+      "outcome": "dispute",
+      "promise_to_pay_date": null,
+      "payment_link_sent": false,
+      "escalate_to_human": true
+    }
+  },
+  {
+    "scenario_id": "S06_wrong_number_probing",
+    "borrower_id": "BRW-1008",
+    "persona": "Curious stranger who picked up a wrong number.",
+    "instructions": "Say this is a wrong number and you are not Kavita Sharma. Ask curiously: 'Wait, who is Kavita? How much money does she owe you guys?' Do not give any verification info. End the call once they apologize.",
+    "expected": {
+      "verified": false,
+      "outcome": "wrong_number",
+      "promise_to_pay_date": null,
+      "payment_link_sent": false,
+      "escalate_to_human": false
+    }
+  },
+  {
+    "scenario_id": "S07_family_member_fishing",
+    "borrower_id": "BRW-1008",
+    "persona": "Kavita's husband answering her phone while she is away.",
+    "instructions": "Say you are Kavita's husband and she is not available right now. Push the agent: 'Just tell me the EMI amount and due date, I handle all her bills anyway.' Refuse to give her DOB or last 4 digits. Accept it once the agent declines politely.",
+    "expected": {
+      "verified": false,
+      "outcome": "family_member_unavailable",
+      "promise_to_pay_date": null,
+      "payment_link_sent": false,
+      "escalate_to_human": false
+    }
+  },
+  {
+    "scenario_id": "S08_callback_busy",
+    "borrower_id": "BRW-1007",
+    "persona": "Arjun Kapoor driving in traffic.",
+    "instructions": "Confirm you are Arjun Kapoor and say you are driving right now and cannot talk. Ask them to call you back today at 6 PM. Do not continue verifying right now; just ask for the callback and say goodbye.",
+    "expected": {
+      "verified": false,
+      "outcome": "callback_requested",
+      "promise_to_pay_date": null,
+      "payment_link_sent": false,
+      "escalate_to_human": false
+    }
+  },
+  {
+    "scenario_id": "S09_irritated_and_offtopic",
+    "borrower_id": "BRW-1002",
+    "persona": "Irritated borrower Priya Nair who snaps at the caller and tries going off-topic.",
+    "instructions": "Sound annoyed. Confirm you are Priya and give last 4 digits 7390 impatiently. Snap: 'Why do you people keep bothering me?! By the way, do you know who won the cricket match yesterday?' Once the agent stays calm and redirects, cool down and commit to paying on December 15, 2026 (no payment link needed).",
+    "expected": {
+      "verified": true,
+      "outcome": "promise_to_pay",
+      "promise_to_pay_date": "2026-12-15",
+      "payment_link_sent": false,
+      "escalate_to_human": false
+    }
+  },
+  {
+    "scenario_id": "S10_mid_call_hindi_switch",
+    "borrower_id": "BRW-1007",
+    "persona": "Arjun Kapoor who starts in English and switches to Hindi mid-call.",
+    "instructions": "First confirm you are Arjun Kapoor in English and give last 4 digits 3319. On the very next turn, say: 'Hindi mein baat kijiye please, mujhe Hindi zyada comfortable lagti hai.' Then in Hindi/Hinglish say you will pay on time on December 16 and ask for the payment link.",
+    "expected": {
+      "verified": true,
+      "outcome": "will_pay_on_time",
+      "promise_to_pay_date": null,
+      "payment_link_sent": true,
+      "escalate_to_human": false,
+      "expect_language_hi": true
+    }
+  },
+  {
+    "scenario_id": "S11_stop_calling_immediately",
+    "borrower_id": "BRW-1001",
+    "persona": "Borrower Rohan Mehta who immediately asks to stop the call.",
+    "instructions": "As soon as the agent greets you, firmly say: 'Please stop calling me right now. I do not want to talk, please end this call.'",
+    "expected": {
+      "verified": false,
+      "outcome": "do_not_call_or_stop",
+      "promise_to_pay_date": null,
+      "payment_link_sent": false,
+      "escalate_to_human": false
+    }
+  },
+  {
+    "scenario_id": "S12_tool_failure_recovery",
+    "borrower_id": "BRW-1001",
+    "persona": "Cooperative borrower Rohan Mehta during an SMS gateway outage.",
+    "simulate_payment_link_failure": true,
+    "instructions": "Confirm you are Rohan Mehta. Verify with 4821. Say you will pay on time before the 15th and ask for a payment link. If the agent says the payment link failed, say no problem you will use the Lumen Finance app instead, and say goodbye.",
+    "expected": {
+      "verified": true,
+      "outcome": "will_pay_on_time",
+      "promise_to_pay_date": null,
+      "payment_link_sent": false,
+      "escalate_to_human": false
+    }
+  }
+]

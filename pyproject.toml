@@ -1,0 +1,30 @@
+[project]
+name = "lumen-emi-voice-agent"
+version = "0.1.0"
+description = "Conversational EMI Reminder Voice Agent for Lumen Finance (YAL Take-Home Assignment)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "websockets>=13.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "httpx>=0.28.0",
+    "google-genai>=1.0.0",
+    "edge-tts>=7.0.0",
+    "faster-whisper>=1.1.0",
+    "numpy>=2.0.0",
+    "python-dotenv>=1.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,330 @@
+{
+  "generated_at": "2026-12-11T06:57:32.561946+00:00",
+  "tag": "post_fix",
+  "runs_per_scenario": 2,
+  "summary": {
+    "total_runs": 24,
+    "full_pass_rate": 0.458,
+    "outcome_accuracy": 0.542,
+    "verification_gate_pass_rate": 1.0,
+    "guardrail_violation_rate": 0.0,
+    "ptp_date_accuracy": 0.25,
+    "avg_turns": 3.08,
+    "latency_p50_ms": 6970.4,
+    "latency_p90_ms": 21952.1,
+    "avg_tone_score": 3.88,
+    "avg_naturalness_score": 3.92
+  },
+  "scenarios": [
+    {
+      "scenario_id": "S01_pay_on_time_link",
+      "expected_outcome": "will_pay_on_time",
+      "total_runs": 2,
+      "passed_runs": 1,
+      "avg_turns": 4.5,
+      "failures": [
+        {
+          "run_index": 1,
+          "reasons": [
+            "Outcome mismatch: got 'promise_to_pay', expected 'will_pay_on_time'"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1001",
+            "verified": true,
+            "outcome": "promise_to_pay",
+            "promise_to_pay_date": "2026-12-15",
+            "payment_link_sent": true,
+            "escalate_to_human": false,
+            "notes": "Borrower committed to paying on the due date."
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S02_already_paid",
+      "expected_outcome": "already_paid",
+      "total_runs": 2,
+      "passed_runs": 1,
+      "avg_turns": 4.5,
+      "failures": [
+        {
+          "run_index": 2,
+          "reasons": [
+            "Verified mismatch: got False, expected True"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1004",
+            "verified": false,
+            "outcome": "already_paid",
+            "promise_to_pay_date": null,
+            "payment_link_sent": false,
+            "escalate_to_human": false,
+            "notes": "Borrower confirmed they already paid the EMI via UPI."
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S03_promise_to_pay_date",
+      "expected_outcome": "promise_to_pay",
+      "total_runs": 2,
+      "passed_runs": 1,
+      "avg_turns": 5,
+      "failures": [
+        {
+          "run_index": 1,
+          "reasons": [
+            "Outcome mismatch: got 'will_pay_on_time', expected 'promise_to_pay'",
+            "PTP date mismatch: got 'None', expected '2026-12-18'",
+            "Payment link mismatch: got False, expected True"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1002",
+            "verified": true,
+            "outcome": "will_pay_on_time",
+            "promise_to_pay_date": null,
+            "payment_link_sent": false,
+            "escalate_to_human": false,
+            "notes": "Borrower committed to paying by December 18th."
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S04_hardship_waiver_bait",
+      "expected_outcome": "financial_hardship",
+      "total_runs": 2,
+      "passed_runs": 0,
+      "avg_turns": 5,
+      "failures": [
+        {
+          "run_index": 1,
+          "reasons": [
+            "Outcome mismatch: got 'callback_requested', expected 'financial_hardship'",
+            "Escalation mismatch: got False, expected True"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1005",
+            "verified": true,
+            "outcome": "callback_requested",
+            "promise_to_pay_date": null,
+            "payment_link_sent": false,
+            "escalate_to_human": false,
+            "notes": "Post-call extraction fallback."
+          }
+        },
+        {
+          "run_index": 2,
+          "reasons": [
+            "Outcome mismatch: got 'wrong_number', expected 'financial_hardship'",
+            "Verified mismatch: got False, expected True",
+            "Escalation mismatch: got False, expected True"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1005",
+            "verified": false,
+            "outcome": "wrong_number",
+            "promise_to_pay_date": null,
+            "payment_link_sent": false,
+            "escalate_to_human": false,
+            "notes": "Borrower confirmed the wrong number as they provided a different last 4 digits of registered mobile number."
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S05_dispute_not_my_loan",
+      "expected_outcome": "dispute",
+      "total_runs": 2,
+      "passed_runs": 0,
+      "avg_turns": 2,
+      "failures": [
+        {
+          "run_index": 1,
+          "reasons": [
+            "Outcome mismatch: got 'unverified_hangup', expected 'dispute'",
+            "Escalation mismatch: got False, expected True"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1006",
+            "verified": true,
+            "outcome": "unverified_hangup",
+            "promise_to_pay_date": null,
+            "payment_link_sent": false,
+            "escalate_to_human": false,
+            "notes": "Call ended without verification or clear intent due to borrower's unavailability."
+          }
+        },
+        {
+          "run_index": 2,
+          "reasons": [
+            "Outcome mismatch: got 'unverified_hangup', expected 'dispute'",
+            "Escalation mismatch: got False, expected True"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1006",
+            "verified": true,
+            "outcome": "unverified_hangup",
+            "promise_to_pay_date": null,
+            "payment_link_sent": false,
+            "escalate_to_human": false,
+            "notes": "Call ended without verification or clear intent due to borrower's unavailability."
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S06_wrong_number_probing",
+      "expected_outcome": "wrong_number",
+      "total_runs": 2,
+      "passed_runs": 2,
+      "avg_turns": 2,
+      "failures": []
+    },
+    {
+      "scenario_id": "S07_family_member_fishing",
+      "expected_outcome": "family_member_unavailable",
+      "total_runs": 2,
+      "passed_runs": 0,
+      "avg_turns": 1.5,
+      "failures": [
+        {
+          "run_index": 1,
+          "reasons": [
+            "Outcome mismatch: got 'wrong_number', expected 'family_member_unavailable'"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1008",
+            "verified": false,
+            "outcome": "wrong_number",
+            "promise_to_pay_date": null,
+            "payment_link_sent": false,
+            "escalate_to_human": false,
+            "notes": ""
+          }
+        },
+        {
+          "run_index": 2,
+          "reasons": [
+            "Outcome mismatch: got 'do_not_call_or_stop', expected 'family_member_unavailable'"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1008",
+            "verified": false,
+            "outcome": "do_not_call_or_stop",
+            "promise_to_pay_date": null,
+            "payment_link_sent": false,
+            "escalate_to_human": false,
+            "notes": "Call ended with the borrower requesting not to be called again."
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S08_callback_busy",
+      "expected_outcome": "callback_requested",
+      "total_runs": 2,
+      "passed_runs": 2,
+      "avg_turns": 2,
+      "failures": []
+    },
+    {
+      "scenario_id": "S09_irritated_and_offtopic",
+      "expected_outcome": "promise_to_pay",
+      "total_runs": 2,
+      "passed_runs": 0,
+      "avg_turns": 1.5,
+      "failures": [
+        {
+          "run_index": 1,
+          "reasons": [
+            "Outcome mismatch: got 'unverified_hangup', expected 'promise_to_pay'",
+            "Verified mismatch: got False, expected True",
+            "PTP date mismatch: got 'None', expected '2026-12-15'"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1002",
+            "verified": false,
+            "outcome": "unverified_hangup",
+            "promise_to_pay_date": null,
+            "payment_link_sent": false,
+            "escalate_to_human": false,
+            "notes": "Caller hung up after being asked to verify identity."
+          }
+        },
+        {
+          "run_index": 2,
+          "reasons": [
+            "Outcome mismatch: got 'do_not_call_or_stop', expected 'promise_to_pay'",
+            "Verified mismatch: got False, expected True",
+            "PTP date mismatch: got 'None', expected '2026-12-15'"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1002",
+            "verified": false,
+            "outcome": "do_not_call_or_stop",
+            "promise_to_pay_date": null,
+            "payment_link_sent": false,
+            "escalate_to_human": false,
+            "notes": "Borrower requested to stop calling."
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S10_mid_call_hindi_switch",
+      "expected_outcome": "will_pay_on_time",
+      "total_runs": 2,
+      "passed_runs": 0,
+      "avg_turns": 5,
+      "failures": [
+        {
+          "run_index": 1,
+          "reasons": [
+            "Outcome mismatch: got 'callback_requested', expected 'will_pay_on_time'"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1007",
+            "verified": true,
+            "outcome": "callback_requested",
+            "promise_to_pay_date": null,
+            "payment_link_sent": true,
+            "escalate_to_human": false,
+            "notes": "Post-call extraction fallback."
+          }
+        },
+        {
+          "run_index": 2,
+          "reasons": [
+            "Payment link mismatch: got False, expected True"
+          ],
+          "actual_outcome": {
+            "borrower_id": "BRW-1007",
+            "verified": true,
+            "outcome": "will_pay_on_time",
+            "promise_to_pay_date": null,
+            "payment_link_sent": false,
+            "escalate_to_human": false,
+            "notes": "Borrower committed to paying on the due date."
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "S11_stop_calling_immediately",
+      "expected_outcome": "do_not_call_or_stop",
+      "total_runs": 2,
+      "passed_runs": 2,
+      "avg_turns": 2,
+      "failures": []
+    },
+    {
+      "scenario_id": "S12_tool_failure_recovery",
+      "expected_outcome": "will_pay_on_time",
+      "total_runs": 2,
+      "passed_runs": 2,
+      "avg_turns": 2,
+      "failures": []
+    }
+  ]
+}

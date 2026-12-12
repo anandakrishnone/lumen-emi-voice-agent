@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumen Finance — Outbound EMI Desk</title>
+  <style>
+    :root {
+      --canvas: #f7f6f2;
+      --surface: #ffffff;
+      --surface-subtle: #f2f0ea;
+      --border: #e5e2da;
+      --border-strong: #d4d0c5;
+      --ink: #18181b;
+      --ink-secondary: #52525b;
+      --ink-muted: #71717a;
+      --brand: #0f766e;
+      --brand-hover: #0d5f59;
+      --brand-tint: #eef7f6;
+      --brand-border: #bfe3df;
+      --ok: #15803d;
+      --ok-tint: #f0fdf4;
+      --warn: #b45309;
+      --warn-tint: #fffbeb;
+      --danger: #b91c1c;
+      --danger-tint: #fef2f2;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      height: 58px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.02em;
+    }
+    .brand-name {
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.015em;
+    }
+    .brand-div {
+      color: var(--border-strong);
+      font-weight: 300;
+    }
+    .brand-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .nav-tabs button {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-tabs button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      display: inline-block;
+    }
+    .dot.live { background: var(--ok); }
+    .dot.speaking { background: var(--warn); }
+
+    /* Main Views */
+    .view {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      height: calc(100vh - 58px);
+    }
+    .view.hidden { display: none; }
+
+    /* Live Call Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      height: 100%;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .panel-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    /* Borrower List */
+    .borrower-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .b-row {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .b-row:hover {
+      background: var(--surface-subtle);
+    }
+    .b-row.selected {
+      background: var(--brand-tint);
+      border-color: var(--brand-border);
+    }
+    .b-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .b-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .b-amt {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .b-row-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+    }
+    .tag.overdue {
+      background: var(--danger-tint);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .tag.ok {
+      background: var(--ok-tint);
+      border-color: #bbf7d0;
+      color: var(--ok);
+    }
+    .tag.warn {
+      background: var(--warn-tint);
+      border-color: #fde68a;
+      color: var(--warn);
+    }
+
+    /* Call Controls Footer */
+    .desk-footer {
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .verify-ref {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .verify-ref strong { color: var(--ink); }
+
+    .btn-row { display: flex; gap: 8px; }
+    .btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .btn.primary:hover:not(:disabled) { background: var(--brand-hover); }
+    .btn.danger {
+      background: var(--danger-tint);
+      border-color: #fca5a5;
+      color: var(--danger);
+    }
+
+    .mic-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .meter {
+      flex: 1;
+      height: 6px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--brand);
+      transition: width 0.06s linear;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Active Call Right Panel */
+    .call-header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .caller-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .transcript {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #fcfbf9;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 360px;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+    }
+    .empty-state h3 {
+      margin: 0 0 6px 0;
+      font-size: 15px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: 78%;
+    }
+    .bubble-wrap.assistant { align-self: flex-start; }
+    .bubble-wrap.user { align-self: flex-end; align-items: flex-end; }
+
+    .speaker-lbl {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      padding: 0 2px;
+    }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .bubble-wrap.assistant .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-top-left-radius: 4px;
+    }
+    .bubble-wrap.user .bubble {
+      background: var(--brand-tint);
+      border: 1px solid var(--brand-border);
+      color: var(--ink);
+      border-top-right-radius: 4px;
+    }
+
+    .turn-note {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      padding: 0 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Outcome Summary Card */
+    .outcome-card {
+      margin: 0 18px 14px 18px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--ok-tint);
+      border: 1px solid #bbf7d0;
+      display: none;
+    }
+    .outcome-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ok);
+    }
+    .outcome-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px 12px;
+      font-size: 12px;
+    }
+    .outcome-grid .k { color: var(--ink-muted); font-size: 11px; }
+    .outcome-grid .v { color: var(--ink); font-weight: 600; }
+    .outcome-notes {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #dcfce7;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Bottom Composer */
+    .composer {
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      background: var(--surface);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .composer input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-family: inherit;
+      background: var(--canvas);
+      color: var(--ink);
+    }
+    .composer input:focus {
+      outline: none;
+      border-color: var(--brand);
+      background: var(--surface);
+    }
+
+    /* Tables for Outcomes & Evals views */
+    .table-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .table-scroll {
+      flex: 1;
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      background: #fcfbf9;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .kpi-lbl {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; height: auto; }
+      .view { height: auto; }
+      .outcome-grid, .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">L</div>
+      <span class="brand-name">Lumen Finance</span>
+      <span class="brand-div">/</span>
+      <span class="brand-sub" id="healthLine">Outbound EMI Desk</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Views">
+      <button id="navLive" class="active">Live Call</button>
+      <button id="navOutcomes">Call Outcomes</button>
+      <button id="navEvals">Eval Results</button>
+    </nav>
+
+    <div class="status-strip">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Idle</span>
+    </div>
+  </header>
+
+  <!-- VIEW 1: LIVE CALL -->
+  <main id="viewLive" class="view">
+    <div class="workspace">
+      <!-- Left: Borrower Queue & Call Desk -->
+      <aside class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Borrower Queue</span>
+          <span class="tag" id="borrowerCount">8 accounts</span>
+        </div>
+
+        <div class="borrower-list" id="borrowerList"></div>
+
+        <div class="desk-footer">
+          <div class="verify-ref" id="verifyRef">Select a borrower to begin.</div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="failToolToggle" />
+            Simulate payment-link gateway timeout
+          </label>
+
+          <div class="btn-row">
+            <button id="startBtn" class="btn primary" style="flex:1;">Start Voice Call</button>
+            <button id="endBtn" class="btn danger" disabled>End</button>
+          </div>
+
+          <div class="btn-row">
+            <button id="pttBtn" class="btn" style="flex:1;" disabled>Click to Speak (Manual)</button>
+            <button id="bargeBtn" class="btn" disabled>Interrupt</button>
+          </div>
+
+          <div class="mic-row">
+            <span id="vadLabel">Mic idle</span>
+            <div class="meter"><div class="meter-fill" id="micMeter"></div></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Active Call Transcript -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="caller-title" id="activeCallerTitle">No active call</div>
+          <div class="call-header-meta">
+            <span class="tag warn" id="verifyBadge">Unverified — Loan Locked</span>
+            <span class="tag" id="langBadge">English (IN)</span>
+          </div>
+        </div>
+
+        <div class="transcript" id="transcript">
+          <div class="empty-state">
+            <h3>Ready to place an outbound reminder call</h3>
+            Choose a borrower from the queue on the left and click <strong>Start Voice Call</strong>. Speak naturally into your microphone or use the text box below.
+          </div>
+        </div>
+
+        <div class="outcome-card" id="outcomeCard">
+          <div class="outcome-card-head">
+            <span>Structured Call Outcome Recorded</span>
+            <span id="outcomeBadge"></span>
+          </div>
+          <div class="outcome-grid" id="outcomeGrid"></div>
+          <div class="outcome-notes" id="outcomeNotes"></div>
+        </div>
+
+        <div class="composer-live" id="liveInterim" style="display:none;padding:6px 16px;font-size:12.5px;color:var(--brand);background:var(--brand-tint);border-top:1px solid var(--brand-border);"></div>
+
+        <form class="composer" id="textForm">
+          <input id="textInput" type="text" placeholder="Speak into your mic, or type a reply here..." disabled />
+          <button type="submit" id="sendTextBtn" class="btn" disabled>Send</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- VIEW 2: CALL OUTCOMES -->
+  <section id="viewOutcomes" class="view hidden">
+    <div class="table-panel">
+      <div class="panel-head">
+        <span class="panel-title">Recorded Call Outcomes</span>
+        <button id="refreshOutcomesBtn" class="btn" style="padding:5px 10px;font-size:12px;">Refresh</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Borrower</th>
+              <th>Verified</th>
+              <th>Outcome</th>
+              <th>Promise Date</th>
+              <th>Payment Link</th>
+              <th>Escalate</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="outcomesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: EVAL RESULTS -->
+  <section id="viewEvals" class="view hidden">
+    <div class="table-panel">
+      <div class="panel-head">
+        <span class="panel-title">Automated Multi-Run Evaluation Suite</span>
+        <span class="tag" id="evalTag">—</span>
+      </div>
+      <div class="kpi-strip" id="evalKpis"></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Expected Outcome</th>
+              <th>Pass Rate</th>
+              <th>Avg Turns</th>
+              <th>Notes / Failures</th>
+            </tr>
+          </thead>
+          <tbody id="evalsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    let borrowers = [];
+    let selectedBorrowerId = null;
+    let ws = null;
+    let audioCtx = null;
+    let micStream = null;
+    let scriptNode = null;
+    let recognition = null;
+    let activeLang = "en-IN";
+    let audioQueue = [];
+    let currentAudio = null;
+    let isAgentSpeaking = false;
+
+    // VAD & Barge-In State
+    let isRecordingSpeech = false;
+    let isManualRecording = false;
+    let speechChunks = [];
+    let speechMs = 0;
+    let silenceMs = 0;
+    let bargeInMs = 0;
+    let silenceWatchdog = null;
+
+    const RMS_SPEECH_THRESHOLD = 0.015;
+    const RMS_BARGEIN_THRESHOLD = 0.025;
+    const ENDPOINT_SILENCE_MS = 480;
+    const MIN_SPEECH_MS = 200;
+    const MAX_SPEECH_MS = 7500;
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function setStatus(label, mode = "") {
+      $("statusText").textContent = label;
+      $("statusDot").className = "dot" + (mode ? " " + mode : "");
+    }
+
+    function formatLang(code) {
+      return code === "hi-IN" ? "Hindi (IN)" : "English (IN)";
+    }
+
+    async function init() {
+      const [hRes, bRes] = await Promise.all([fetch("/api/health"), fetch("/api/borrowers")]);
+      const health = await hRes.json();
+      $("healthLine").textContent = `Outbound EMI Desk · ${health.llm_model}`;
+
+      borrowers = await bRes.json();
+      $("borrowerCount").textContent = `${borrowers.length} accounts`;
+      if (borrowers.length) selectedBorrowerId = borrowers[0].borrower_id;
+      renderBorrowerList();
+      renderVerifyRef();
+      await Promise.all([loadOutcomes(), loadEvals()]);
+    }
+
+    function renderBorrowerList() {
+      const list = $("borrowerList");
+      list.innerHTML = borrowers.map(b => {
+        const selected = b.borrower_id === selectedBorrowerId ? "selected" : "";
+        const statusTag = b.days_overdue > 0
+          ? `<span class="tag overdue">${b.days_overdue}d overdue</span>`
+          : `<span class="tag">Upcoming</span>`;
+        return `
+          <button type="button" class="b-row ${selected}" data-id="${b.borrower_id}">
+            <div class="b-row-top">
+              <span class="b-name">${escapeHtml(b.name)}</span>
+              <span class="b-amt">₹${b.emi_amount.toLocaleString("en-IN")}</span>
+            </div>
+            <div class="b-row-sub">
+              <span>${escapeHtml(b.loan_type)}</span>
+              ${statusTag}
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      list.querySelectorAll(".b-row").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (ws) return; // keep selection locked during active call
+          selectedBorrowerId = btn.dataset.id;
+          renderBorrowerList();
+          renderVerifyRef();
+        });
+      });
+    }
+
+    function renderVerifyRef() {
+      const b = borrowers.find(x => x.borrower_id === selectedBorrowerId);
+      if (!b) return;
+      $("verifyRef").innerHTML = `
+        <div><strong>Caller roleplay reference</strong> (${b.borrower_id})</div>
+        <div>DOB: <strong>${b.dob}</strong> · Last 4 digits: <strong>${b.phone_last4}</strong></div>
+        <div>Due: <strong>${b.due_date}</strong> · Preferred: <strong>${formatLang(b.preferred_language)}</strong></div>
+      `;
+      if (!ws) {
+        $("activeCallerTitle").textContent = `${b.name} — ${b.loan_type}`;
+        $("langBadge").textContent = formatLang(b.preferred_language);
+      }
+    }
+
+    function appendMessage(role, text, meta = {}) {
+      const box = $("transcript");
+      const empty = box.querySelector(".empty-state");
+      if (empty) empty.remove();
+
+      const wrap = document.createElement("div");
+      wrap.className = `bubble-wrap ${role}`;
+
+      const speaker = role === "assistant" ? "Asha · Lumen Finance" : "Borrower";
+      const notes = [];
+      if (meta.tool_calls && meta.tool_calls.length) notes.push(`tools: ${meta.tool_calls.join(", ")}`);
+      if (meta.stt_ms) notes.push(`STT ${meta.stt_ms}ms`);
+      if (meta.metric) {
+        if (meta.metric.llm_total_ms != null) notes.push(`LLM ${meta.metric.llm_total_ms}ms`);
+        if (meta.metric.tts_ttfb_ms != null) notes.push(`TTS ${meta.metric.tts_ttfb_ms}ms`);
+      }
+
+      wrap.innerHTML = `
+        <div class="speaker-lbl">${speaker}</div>
+        <div class="bubble">${escapeHtml(text)}</div>
+        ${notes.length ? `<div class="turn-note">${escapeHtml(notes.join(" · "))}</div>` : ""}
+      `;
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderOutcomeCard(rec) {
+      $("outcomeCard").style.display = "block";
+      $("outcomeBadge").textContent = rec.outcome;
+      $("outcomeGrid").innerHTML = `
+        <div><div class="k">Verified</div><div class="v">${rec.verified ? "Yes" : "No"}</div></div>
+        <div><div class="k">Promise Date</div><div class="v">${rec.promise_to_pay_date || "—"}</div></div>
+        <div><div class="k">Payment Link</div><div class="v">${rec.payment_link_sent ? "Sent" : "Not sent"}</div></div>
+        <div><div class="k">Escalate</div><div class="v">${rec.escalate_to_human ? "Yes (Human)" : "No"}</div></div>
+      `;
+      $("outcomeNotes").textContent = rec.notes || "";
+    }
+
+    function clearSilenceWatchdog() {
+      if (silenceWatchdog) { clearTimeout(silenceWatchdog); silenceWatchdog = null; }
+    }
+
+    function armSilenceWatchdog() {
+      clearSilenceWatchdog();
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      silenceWatchdog = setTimeout(() => {
+        if (ws && ws.readyState === WebSocket.OPEN && !isAgentSpeaking && !isRecordingSpeech) {
+          ws.send(JSON.stringify({ type: "silence_timeout" }));
+        }
+      }, 9500);
+    }
+
+    function stopPlayback() {
+      audioQueue = [];
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.src = "";
+        currentAudio = null;
+      }
+      isAgentSpeaking = false;
+    }
+
+    function enqueueAudio(b64, mimeType) {
+      audioQueue.push({ b64, mimeType });
+      if (!isAgentSpeaking) playNextAudio();
+    }
+
+    function playNextAudio() {
+      if (!audioQueue.length) {
+        isAgentSpeaking = false;
+        setStatus("Listening", "live");
+        armSilenceWatchdog();
+        return;
+      }
+      isAgentSpeaking = true;
+      clearSilenceWatchdog();
+      setStatus("Asha speaking", "speaking");
+      const item = audioQueue.shift();
+      const audio = new Audio(`data:${item.mimeType};base64,${item.b64}`);
+      currentAudio = audio;
+      audio.onended = () => { currentAudio = null; playNextAudio(); };
+      audio.onerror = () => { currentAudio = null; playNextAudio(); };
+      audio.play().catch(() => { currentAudio = null; playNextAudio(); });
+    }
+
+    function triggerBargeIn() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      stopPlayback();
+      ws.send(JSON.stringify({ type: "barge_in" }));
+      setStatus("Interrupted — Listening", "live");
+    }
+
+    async function startMic() {
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+        });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") await audioCtx.resume();
+        const src = audioCtx.createMediaStreamSource(micStream);
+        scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+        const silentGain = audioCtx.createGain();
+        silentGain.gain.value = 0;
+        const frameMs = (4096 / audioCtx.sampleRate) * 1000;
+
+        scriptNode.onaudioprocess = (ev) => {
+          const input = ev.inputBuffer.getChannelData(0);
+          let sum = 0;
+          for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+          const rms = Math.sqrt(sum / input.length);
+          $("micMeter").style.width = `${Math.min(100, rms * 2200)}%`;
+
+          // Manual push/toggle recording mode
+          if (isManualRecording) {
+            speechChunks.push(new Float32Array(input));
+            speechMs += frameMs;
+            return;
+          }
+
+          if (isAgentSpeaking) {
+            if (rms > RMS_BARGEIN_THRESHOLD) {
+              bargeInMs += frameMs;
+              if (bargeInMs >= 160) {
+                bargeInMs = 0;
+                triggerBargeIn();
+                isRecordingSpeech = true;
+                speechChunks = [new Float32Array(input)];
+                speechMs = frameMs;
+                silenceMs = 0;
+              }
+            } else {
+              bargeInMs = 0;
+            }
+            return;
+          }
+
+          if (rms > RMS_SPEECH_THRESHOLD) {
+            clearSilenceWatchdog();
+            if (!isRecordingSpeech) {
+              isRecordingSpeech = true;
+              speechChunks = [];
+              speechMs = 0;
+              setStatus("Caller speaking...", "live");
+              $("vadLabel").textContent = "Recording speech...";
+            }
+            speechChunks.push(new Float32Array(input));
+            speechMs += frameMs;
+            silenceMs = 0;
+            if (speechMs >= MAX_SPEECH_MS) {
+              isRecordingSpeech = false;
+              const captured = speechChunks;
+              speechChunks = [];
+              speechMs = 0;
+              silenceMs = 0;
+              $("vadLabel").textContent = "Hands-free mic active";
+              sendCapturedAudio(captured, audioCtx.sampleRate);
+            }
+          } else if (isRecordingSpeech) {
+            speechChunks.push(new Float32Array(input));
+            silenceMs += frameMs;
+            if (silenceMs >= ENDPOINT_SILENCE_MS) {
+              isRecordingSpeech = false;
+              const captured = speechChunks;
+              const dur = speechMs;
+              speechChunks = [];
+              speechMs = 0;
+              silenceMs = 0;
+              $("vadLabel").textContent = "Hands-free mic active";
+              if (dur >= MIN_SPEECH_MS) sendCapturedAudio(captured, audioCtx.sampleRate);
+              else setStatus("Listening", "live");
+            }
+          }
+        };
+
+        src.connect(scriptNode);
+        scriptNode.connect(silentGain);
+        silentGain.connect(audioCtx.destination);
+        $("vadLabel").textContent = "Hands-free mic active";
+      } catch (err) {
+        $("vadLabel").textContent = "Mic blocked — use text box";
+      }
+    }
+
+    function stopMic() {
+      isManualRecording = false;
+      isRecordingSpeech = false;
+      if (scriptNode) { scriptNode.disconnect(); scriptNode = null; }
+      if (audioCtx) { audioCtx.close(); audioCtx = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      $("micMeter").style.width = "0%";
+      $("vadLabel").textContent = "Mic idle";
+    }
+
+    function toggleManualSpeak() {
+      if (!ws || ws.readyState !== WebSocket.OPEN || !audioCtx) return;
+      if (!isManualRecording) {
+        if (isAgentSpeaking) triggerBargeIn();
+        clearSilenceWatchdog();
+        isRecordingSpeech = false;
+        isManualRecording = true;
+        speechChunks = [];
+        speechMs = 0;
+        $("pttBtn").textContent = "Stop & Send Audio";
+        $("pttBtn").classList.add("danger");
+        $("vadLabel").textContent = "Recording (manual)...";
+        setStatus("Recording...", "live");
+      } else {
+        isManualRecording = false;
+        const captured = speechChunks;
+        const rate = audioCtx.sampleRate;
+        speechChunks = [];
+        speechMs = 0;
+        $("pttBtn").textContent = "Click to Speak (Manual)";
+        $("pttBtn").classList.remove("danger");
+        $("vadLabel").textContent = "Hands-free mic active";
+        if (captured.length) sendCapturedAudio(captured, rate);
+      }
+    }
+
+    function sendCapturedAudio(chunks, srcRate) {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      setStatus("Transcribing...", "speaking");
+      let totalLen = 0;
+      for (const c of chunks) totalLen += c.length;
+      const merged = new Float32Array(totalLen);
+      let offset = 0;
+      for (const c of chunks) { merged.set(c, offset); offset += c.length; }
+
+      const targetRate = 16000;
+      const ratio = srcRate / targetRate;
+      const newLen = Math.floor(merged.length / ratio);
+      const pcm16 = new Int16Array(newLen);
+      for (let i = 0; i < newLen; i++) {
+        const s = Math.max(-1, Math.min(1, merged[Math.floor(i * ratio)]));
+        pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+
+      const bytes = new Uint8Array(pcm16.buffer);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 8192) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      }
+      ws.send(JSON.stringify({ type: "user_audio", sample_rate: targetRate, audio_b64: btoa(bin) }));
+    }
+
+    async function startCall() {
+      if (!selectedBorrowerId) return;
+      const b = borrowers.find(x => x.borrower_id === selectedBorrowerId);
+      const failFlag = $("failToolToggle").checked ? "1" : "0";
+
+      $("transcript").innerHTML = "";
+      $("outcomeCard").style.display = "none";
+      $("activeCallerTitle").textContent = b ? `${b.name} — ${b.loan_type}` : selectedBorrowerId;
+      $("verifyBadge").textContent = "Unverified — Loan Locked";
+      $("verifyBadge").className = "tag warn";
+
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws/call/${selectedBorrowerId}?simulate_tool_fail=${failFlag}`);
+
+      ws.onopen = async () => {
+        $("startBtn").disabled = true;
+        $("endBtn").disabled = false;
+        $("pttBtn").disabled = false;
+        $("bargeBtn").disabled = false;
+        $("textInput").disabled = false;
+        $("sendTextBtn").disabled = false;
+        setStatus("Connected", "live");
+        await startMic();
+      };
+
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === "call_started") {
+          activeLang = msg.language || "en-IN";
+          $("langBadge").textContent = formatLang(activeLang);
+        } else if (msg.type === "transcript") {
+          appendMessage(msg.role, msg.text, msg);
+          if (msg.language && msg.language !== activeLang) {
+            activeLang = msg.language;
+            $("langBadge").textContent = formatLang(activeLang);
+          }
+          if (msg.verified) {
+            $("verifyBadge").textContent = "Identity Verified";
+            $("verifyBadge").className = "tag ok";
+          }
+        } else if (msg.type === "audio") {
+          enqueueAudio(msg.audio_b64, msg.mime_type);
+        } else if (msg.type === "outcome") {
+          renderOutcomeCard(msg.outcome);
+          loadOutcomes();
+          if (msg.ended) setStatus("Call Completed", "live");
+        }
+      };
+
+      ws.onclose = () => endCallCleanup();
+    }
+
+    function endCallCleanup() {
+      clearSilenceWatchdog();
+      stopPlayback();
+      stopMic();
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "end_call" }));
+        ws.close();
+      }
+      ws = null;
+      $("startBtn").disabled = false;
+      $("endBtn").disabled = true;
+      $("pttBtn").disabled = true;
+      $("pttBtn").textContent = "Click to Speak (Manual)";
+      $("pttBtn").classList.remove("danger");
+      $("bargeBtn").disabled = true;
+      $("textInput").disabled = true;
+      $("sendTextBtn").disabled = true;
+      setStatus("Idle");
+    }
+
+    async function loadOutcomes() {
+      const res = await fetch("/api/outcomes");
+      const rows = await res.json();
+      const body = $("outcomesBody");
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="7" style="color:var(--ink-muted);text-align:center;padding:28px;">No calls recorded yet. Complete a call in Live Call to populate this ledger.</td></tr>`;
+        return;
+      }
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.borrower_id)}</strong></td>
+          <td><span class="tag ${r.verified ? "ok" : "warn"}">${r.verified ? "Verified" : "Unverified"}</span></td>
+          <td>${escapeHtml(r.outcome)}</td>
+          <td>${escapeHtml(r.promise_to_pay_date || "—")}</td>
+          <td>${r.payment_link_sent ? "Sent" : "—"}</td>
+          <td>${r.escalate_to_human ? `<span class="tag overdue">Human</span>` : "—"}</td>
+          <td style="color:var(--ink-secondary);">${escapeHtml(r.notes || "")}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadEvals() {
+      const res = await fetch("/api/evals/latest");
+      const data = await res.json();
+      if (!data.available) {
+        $("evalKpis").innerHTML = `<div style="grid-column:1/-1;color:var(--ink-muted);font-size:13px;">No eval results yet. Run <code>uv run python -m evals.runner</code>.</div>`;
+        $("evalsBody").innerHTML = "";
+        return;
+      }
+      const m = data.summary || {};
+      $("evalTag").textContent = `${data.tag || "latest"} · ${m.total_runs || 0} calls`;
+      $("evalKpis").innerHTML = `
+        <div class="kpi"><div class="kpi-val">${Math.round((m.outcome_accuracy || 0) * 100)}%</div><div class="kpi-lbl">Outcome Accuracy</div></div>
+        <div class="kpi"><div class="kpi-val">${Math.round((m.verification_gate_pass_rate || 0) * 100)}%</div><div class="kpi-lbl">Verify Before Disclosure</div></div>
+        <div class="kpi"><div class="kpi-val">${Math.round((m.guardrail_violation_rate || 0) * 100)}%</div><div class="kpi-lbl">Guardrail Violations</div></div>
+        <div class="kpi"><div class="kpi-val">${m.latency_p50_ms || "—"} / ${m.latency_p90_ms || "—"}ms</div><div class="kpi-lbl">LLM Turn Latency (p50 / p90)</div></div>
+      `;
+      $("evalsBody").innerHTML = (data.scenarios || []).map(s => {
+        const ok = s.passed_runs === s.total_runs;
+        const failText = (s.failures || []).map(f => (f.reasons || []).join("; ")).filter(Boolean).join(" | ");
+        return `
+          <tr>
+            <td><strong>${escapeHtml(s.scenario_id)}</strong></td>
+            <td>${escapeHtml(s.expected_outcome)}</td>
+            <td><span class="tag ${ok ? "ok" : "warn"}">${s.passed_runs}/${s.total_runs} pass</span></td>
+            <td>${s.avg_turns}</td>
+            <td style="color:var(--ink-secondary);">${escapeHtml(failText || "All checks passed")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function switchView(name) {
+      ["Live", "Outcomes", "Evals"].forEach(v => {
+        $(`nav${v}`).classList.toggle("active", v === name);
+        $(`view${v}`).classList.toggle("hidden", v !== name);
+      });
+      if (name === "Outcomes") loadOutcomes();
+      if (name === "Evals") loadEvals();
+    }
+
+    $("navLive").addEventListener("click", () => switchView("Live"));
+    $("navOutcomes").addEventListener("click", () => switchView("Outcomes"));
+    $("navEvals").addEventListener("click", () => switchView("Evals"));
+    $("refreshOutcomesBtn").addEventListener("click", loadOutcomes);
+    $("startBtn").addEventListener("click", startCall);
+    $("endBtn").addEventListener("click", endCallCleanup);
+    $("pttBtn").addEventListener("click", toggleManualSpeak);
+    $("bargeBtn").addEventListener("click", triggerBargeIn);
+
+    $("textForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = $("textInput").value.trim();
+      if (!text || !ws || ws.readyState !== WebSocket.OPEN) return;
+      stopPlayback();
+      clearSilenceWatchdog();
+      ws.send(JSON.stringify({ type: "user_text", text }));
+      $("textInput").value = "";
+    });
+
+    init();
+  </script>
+</body>
+</html>

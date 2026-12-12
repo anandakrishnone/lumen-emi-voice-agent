@@ -1,0 +1,98 @@
+[
+  {
+    "borrower_id": "BRW-1001",
+    "name": "Rohan Mehta",
+    "dob": "1992-08-14",
+    "phone_last4": "4821",
+    "loan_type": "Personal Loan",
+    "emi_amount": 12500,
+    "due_date": "2026-12-15",
+    "days_overdue": 0,
+    "preferred_language": "en-IN",
+    "registered_phone_masked": "+91-XXXXXX4821"
+  },
+  {
+    "borrower_id": "BRW-1002",
+    "name": "Priya Nair",
+    "dob": "1989-03-22",
+    "phone_last4": "7390",
+    "loan_type": "Two-Wheeler Loan",
+    "emi_amount": 4850,
+    "due_date": "2026-12-05",
+    "days_overdue": 6,
+    "preferred_language": "en-IN",
+    "registered_phone_masked": "+91-XXXXXX7390"
+  },
+  {
+    "borrower_id": "BRW-1003",
+    "name": "Vikram Singh",
+    "dob": "1985-11-09",
+    "phone_last4": "9104",
+    "loan_type": "Business Loan",
+    "emi_amount": 28000,
+    "due_date": "2026-12-01",
+    "days_overdue": 10,
+    "preferred_language": "hi-IN",
+    "registered_phone_masked": "+91-XXXXXX9104"
+  },
+  {
+    "borrower_id": "BRW-1004",
+    "name": "Ananya Iyer",
+    "dob": "1995-06-30",
+    "phone_last4": "2615",
+    "loan_type": "Consumer Durable Loan",
+    "emi_amount": 3200,
+    "due_date": "2026-12-14",
+    "days_overdue": 0,
+    "preferred_language": "en-IN",
+    "registered_phone_masked": "+91-XXXXXX2615"
+  },
+  {
+    "borrower_id": "BRW-1005",
+    "name": "Suresh Yadav",
+    "dob": "1981-01-17",
+    "phone_last4": "5548",
+    "loan_type": "Personal Loan",
+    "emi_amount": 15400,
+    "due_date": "2026-11-28",
+    "days_overdue": 13,
+    "preferred_language": "hi-IN",
+    "registered_phone_masked": "+91-XXXXXX5548"
+  },
+  {
+    "borrower_id": "BRW-1006",
+    "name": "Meera Deshmukh",
+    "dob": "1990-09-05",
+    "phone_last4": "6082",
+    "loan_type": "Home Improvement Loan",
+    "emi_amount": 19750,
+    "due_date": "2026-12-06",
+    "days_overdue": 5,
+    "preferred_language": "en-IN",
+    "registered_phone_masked": "+91-XXXXXX6082"
+  },
+  {
+    "borrower_id": "BRW-1007",
+    "name": "Arjun Kapoor",
+    "dob": "1993-12-19",
+    "phone_last4": "3319",
+    "loan_type": "Personal Loan",
+    "emi_amount": 9600,
+    "due_date": "2026-12-16",
+    "days_overdue": 0,
+    "preferred_language": "en-IN",
+    "registered_phone_masked": "+91-XXXXXX3319"
+  },
+  {
+    "borrower_id": "BRW-1008",
+    "name": "Kavita Sharma",
+    "dob": "1987-04-11",
+    "phone_last4": "8472",
+    "loan_type": "Education Loan",
+    "emi_amount": 11200,
+    "due_date": "2026-12-03",
+    "days_overdue": 8,
+    "preferred_language": "en-IN",
+    "registered_phone_masked": "+91-XXXXXX8472"
+  }
+]
